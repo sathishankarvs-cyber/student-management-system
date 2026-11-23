@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#172033}header{background:#1e3a8a;color:#fff;padding:26px 5%;}header h1{margin:0 0 8px;font-size:28px}header p{margin:0;color:#dbeafe}main{max-width:1100px;margin:28px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:22px}.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 3px 12px #0000000a}.stat-label{color:#64748b;font-size:14px}.stat-number{font-size:28px;font-weight:700;margin-top:8px}.layout{display:grid;grid-template-columns:330px 1fr;gap:20px}h2{margin-top:0;font-size:20px}label{display:block;font-size:14px;font-weight:600;margin:13px 0 6px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}button{border:0;border-radius:8px;padding:11px 15px;background:#2563eb;color:white;font-weight:700;cursor:pointer}button:hover{background:#1d4ed8}.form-btn{width:100%;margin-top:16px}.toolbar{display:flex;gap:10px;margin-bottom:14px}.toolbar input{flex:1}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:left;padding:12px;border-bottom:1px solid #e2e8f0}th{background:#f8fafc;color:#475569;font-size:13px}td{font-size:14px}.delete{background:#ef4444;padding:7px 10px;font-size:12px}.delete:hover{background:#dc2626}.empty{text-align:center;padding:28px;color:#64748b}.note{font-size:12px;color:#64748b;margin-top:10px}@media(max-width:760px){.layout{grid-template-columns:1fr}header h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><h1>🎓 Student Management System</h1><p>Simple student record management dashboard</p></header>
+<main>
+<section class="stats"><div class="card"><div class="stat-label">Total Students</div><div class="stat-number" id="total">0</div></div><div class="card"><div class="stat-label">Departments</div><div class="stat-number" id="departments">0</div></div></section>
+<section class="layout">
+<div class="card"><h2>Add Student</h2><form id="studentForm"><label for="name">Student Name</label><input id="name" required placeholder="Enter student name"><label for="usn">USN / Student ID</label><input id="usn" required placeholder="Enter student ID"><label for="department">Department</label><select id="department" required><option value="">Select department</option><option>CSE</option><option>ISE</option><option>ECE</option><option>EEE</option><option>Mechanical</option><option>Civil</option><option>Other</option></select><button class="form-btn" type="submit">Add Student</button></form><p class="note">Demo records are saved in this browser using local storage.</p></div>
+<div class="card"><h2>Student Records</h2><div class="toolbar"><input id="search" placeholder="Search by name, USN or department"><button type="button" id="clear">Clear</button></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>USN / ID</th><th>Department</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table><div class="empty" id="empty">No student records yet. Add a student to get started.</div></div></div>
+</section>
+</main>
+<script>
+const form=document.getElementById('studentForm'),tbody=document.getElementById('tbody'),empty=document.getElementById('empty'),search=document.getElementById('search');
+let students=JSON.parse(localStorage.getItem('students-demo')||'[]');
+function save(){localStorage.setItem('students-demo',JSON.stringify(students));render()}
+function render(){const q=search.value.toLowerCase();const filtered=students.filter(s=>(s.name+' '+s.usn+' '+s.department).toLowerCase().includes(q));tbody.innerHTML=filtered.map(s=>`<tr><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.usn)}</td><td>${escapeHtml(s.department)}</td><td><button class="delete" onclick="removeStudent('${s.id}')">Delete</button></td></tr>`).join('');document.getElementById('total').textContent=students.length;document.getElementById('departments').textContent=new Set(students.map(s=>s.department)).size;empty.style.display=filtered.length?'none':'block';}
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function removeStudent(id){students=students.filter(s=>s.id!==id);save()}
+form.addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('name').value.trim(),usn=document.getElementById('usn').value.trim(),department=document.getElementById('department').value;if(students.some(s=>s.usn.toLowerCase()===usn.toLowerCase())){alert('This student ID already exists.');return}students.push({id:Date.now().toString(),name,usn,department});form.reset();save()});search.addEventListener('input',render);document.getElementById('clear').addEventListener('click',()=>{search.value='';render()});render();
+</script>
+</body>
+</html>
