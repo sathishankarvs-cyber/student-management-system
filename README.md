@@ -18,3 +18,6 @@ A simple browser-based student record app built with HTML, CSS, and JavaScript.
 6. Deploy. Netlify will provide a live URL.
 
 This is a static demo app; records are saved only in the browser where they are entered, not in a shared server database.
+## Live Application
+
+[Open Student Management System](https://student-management-system-cce2.netlify.app)
