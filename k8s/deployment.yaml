@@ -1,0 +1,26 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: student-management-system
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: student-management-system
+
+  template:
+    metadata:
+      labels:
+        app: student-management-system
+
+    spec:
+      containers:
+        - name: student-management-system
+          image: student-management-system:v1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
